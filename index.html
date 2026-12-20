@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DesiMart - Gaon Ki Apni Grocery Shop</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f4f7f2; color: #1f2937; padding-bottom: 90px; }
+    header {
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 22px; display: flex; align-items: center; gap: 8px; }
+    header p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+
+    .search-box { margin-top: 10px; }
+    .search-box input {
+      width: 100%; padding: 10px 12px; border: none; border-radius: 8px;
+      font-size: 14px; outline: none;
+    }
+
+    .categories {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px;
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+    }
+    .cat-btn {
+      white-space: nowrap; padding: 7px 14px; border-radius: 20px;
+      border: 1px solid #2e7d32; background: #fff; color: #2e7d32;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn.active { background: #2e7d32; color: #fff; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 14px;
+    }
+    .card {
+      background: #fff; border-radius: 12px; padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card .cat-tag {
+      font-size: 10px; color: #2e7d32; font-weight: 700; text-transform: uppercase;
+    }
+    .card h3 { font-size: 14px; margin: 4px 0; color: #111827; }
+    .card .unit { font-size: 12px; color: #6b7280; }
+    .card .price { font-size: 16px; font-weight: 700; color: #1b5e20; margin: 6px 0; }
+
+    .qty-ctrl {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 6px;
+    }
+    .add-btn {
+      width: 100%; background: #2e7d32; color: #fff; border: none;
+      padding: 8px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .qty-box {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; background: #e8f5e9; border-radius: 8px; overflow: hidden;
+    }
+    .qty-box button {
+      background: #2e7d32; color: #fff; border: none; width: 32px; height: 32px;
+      font-size: 18px; cursor: pointer;
+    }
+    .qty-box span { font-weight: 700; color: #1b5e20; }
+
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #1b5e20; color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.2); z-index: 20;
+    }
+    .cart-bar button {
+      background: #ffca28; color: #1f2937; border: none;
+      padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Checkout Modal */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 30; justify-content: center; align-items: flex-end;
+    }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 500px; max-height: 90vh;
+      overflow-y: auto; border-radius: 16px 16px 0 0; padding: 18px;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .close-btn {
+      background: #eee; border: none; width: 30px; height: 30px; border-radius: 50%;
+      font-size: 18px; cursor: pointer;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; padding: 6px 0;
+      border-bottom: 1px dashed #e5e7eb; font-size: 14px;
+    }
+    .total-row {
+      display: flex; justify-content: space-between; font-size: 17px;
+      font-weight: 700; margin: 12px 0; color: #1b5e20;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 9px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
+    }
+    .pay-options { display: flex; gap: 10px; margin-top: 4px; }
+    .pay-option {
+      flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;
+      text-align: center; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .pay-option.selected { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; }
+    .upi-note {
+      display: none; background: #fff8e1; border: 1px solid #ffe082;
+      padding: 10px; border-radius: 8px; font-size: 12px; margin: 8px 0;
+    }
+    .order-btn {
+      width: 100%; background: #25D366; color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🛒 DesiMart</h1>
+  <p>Tazi Sabzi, Dal, Masale, Aata & Tel • Fast Village Delivery</p>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Saaman khojein... (e.g., Aata, Aloo, Dal, Tel)" oninput="renderProducts()" />
+  </div>
+</header>
+
+<div class="categories" id="categoriesBar"></div>
+<div class="grid" id="productGrid"></div>
+
+<div class="cart-bar" id="cartBar" style="display:none;">
+  <div>
+    <div id="cartCount" style="font-size:13px;">0 items</div>
+    <div id="cartTotal" style="font-size:18px;font-weight:700;">₹0</div>
+  </div>
+  <button onclick="openCheckout()">Order Karein →</button>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Aapka Order</h2>
+      <button class="close-btn" onclick="closeCheckout()">×</button>
+    </div>
+    <div id="cartItemsList"></div>
+    <div class="total-row">
+      <span>Total Amount</span>
+      <span id="modalTotal">₹0</span>
+    </div>
+
+    <div class="form-group">
+      <label>Aapka Naam *</label>
+      <input type="text" id="custName" placeholder="e.g., Rahul Sharma" />
+    </div>
+    <div class="form-group">
+      <label>Mobile Number *</label>
+      <input type="tel" id="custPhone" placeholder="10-digit mobile number" maxlength="10" />
+    </div>
+    <div class="form-group">
+      <label>Gaon / Mohalla / Ghar ka Pata *</label>
+      <textarea id="custAddress" rows="2" placeholder="Mohalla, nishani (landmark)..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Payment Ka Tarika</label>
+      <div class="pay-options">
+        <div class="pay-option selected" id="payCOD" onclick="selectPayment('COD')">💵 Cash on Delivery</div>
+        <div class="pay-option" id="payUPI" onclick="selectPayment('UPI')">📱 UPI Payment</div>
+      </div>
+    </div>
+
+    <div class="upi-note" id="upiNote">
+      <strong>UPI se pay karne ke liye:</strong><br/>
+      Number: <strong>8077011871</strong> (PhonePe / Google Pay / Paytm)<br/>
+      UPI ID: <strong id="upiIdText">YOUR-UPI-ID@okaxis</strong><br/>
+      Payment screenshot WhatsApp par bhej dein.
+    </div>
+
+    <button class="order-btn" onclick="placeOrder()">✅ WhatsApp par Order Bhejein</button>
+  </div>
+</div>
+
+<script>
+  const WHATSAPP_NUMBER = "918077011871";
+  const UPI_ID = "YOUR-UPI-ID@okaxis"; // <-- Yahan apni asli UPI ID daalein
+
+  const products = [
+    // Sabzi
+    { id: 1, name: "Aloo (Fresh Potato)", cat: "Sabzi", unit: "1 kg", price: 30 },
+    { id: 2, name: "Pyaz (Onion)", cat: "Sabzi", unit: "1 kg", price: 40 },
+    { id: 3, name: "Tamatar (Tomato)", cat: "Sabzi", unit: "1 kg", price: 35 },
+    { id: 4, name: "Hari Mirch & Dhaniya", cat: "Sabzi", unit: "250 g", price: 20 },
+    // Aata & Chawal
+    { id: 5, name: "Chakki Fresh Aata", cat: "Aata & Chawal", unit: "5 kg", price: 210 },
+    { id: 6, name: "Chakki Fresh Aata", cat: "Aata & Chawal", unit: "10 kg", price: 400 },
+    { id: 7, name: "Basmati Chawal", cat: "Aata & Chawal", unit: "1 kg", price: 95 },
+    { id: 8, name: "Besan (Chana)", cat: "Aata & Chawal", unit: "500 g", price: 55 },
+    // Dal
+    { id: 9, name: "Arhar (Toor) Dal", cat: "Dal", unit: "1 kg", price: 160 },
+    { id: 10, name: "Moong Dal (Dhuli)", cat: "Dal", unit: "1 kg", price: 130 },
+    { id: 11, name: "Chana Dal", cat: "Dal", unit: "1 kg", price: 95 },
+    { id: 12, name: "Masoor Dal", cat: "Dal", unit: "1 kg", price: 105 },
+    // Tel & Ghee
+    { id: 13, name: "Sarson ka Tel (Mustard Oil)", cat: "Tel & Ghee", unit: "1 L", price: 155 },
+    { id: 14, name: "Refined Soybean Oil", cat: "Tel & Ghee", unit: "1 L", price: 135 },
+    { id: 15, name: "Desi Ghee", cat: "Tel & Ghee", unit: "500 ml", price: 340 },
+    // Masale
+    { id: 16, name: "Haldi Powder", cat: "Masale", unit: "200 g", price: 55 },
+    { id: 17, name: "Lal Mirch Powder", cat: "Masale", unit: "200 g", price: 65 },
+    { id: 18, name: "Dhaniya Powder", cat: "Masale", unit: "200 g", price: 50 },
+    { id: 19, name: "Garam Masala", cat: "Masale", unit: "100 g", price: 85 },
+    { id: 20, name: "Jeera (Cumin Seeds)", cat: "Masale", unit: "100 g", price: 60 },
+    // Daily Needs
+    { id: 21, name: "Chini (Sugar)", cat: "Daily Needs", unit: "1 kg", price: 44 },
+    { id: 22, name: "Chai Patti", cat: "Daily Needs", unit: "250 g", price: 110 },
+    { id: 23, name: "Namak (Salt)", cat: "Daily Needs", unit: "1 kg", price: 28 },
+    { id: 24, name: "Bathing Soap", cat: "Daily Needs", unit: "1 pc", price: 35 }
+  ];
+
+  const categories = ["All", "Sabzi", "Aata & Chawal", "Dal", "Tel & Ghee", "Masale", "Daily Needs"];
+  let selectedCat = "All";
+  let cart = {};
+  let paymentMode = "COD";
+
+  document.getElementById("upiIdText").innerText = UPI_ID;
+
+  function renderCategories() {
+    const bar = document.getElementById("categoriesBar");
+    bar.innerHTML = categories.map(c =>
+      `<button class="cat-btn ${c === selectedCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+    ).join("");
+  }
+
+  function setCat(cat) {
+    selectedCat = cat;
+    renderCategories();
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const grid = document.getElementById("productGrid");
+    const filtered = products.filter(p =>
+      (selectedCat === "All" || p.cat === selectedCat) &&
+      (p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+    );
+
+    grid.innerHTML = filtered.map(p => {
+      const qty = cart[p.id] || 0;
+      return `
+        <div class="card">
+          <div>
+            <div class="cat-tag">${p.cat}</div>
+            <h3>${p.name}</h3>
+            <div class="unit">${p.unit}</div>
+            <div class="price">₹${p.price}</div>
+          </div>
+          <div class="qty-ctrl">
+            ${qty === 0
+              ? `<button class="add-btn" onclick="changeQty(${p.id}, 1)">+ Add</button>`
+              : `<div class="qty-box">
+                   <button onclick="changeQty(${p.id}, -1)">-</button>
+                   <span>${qty}</span>
+                   <button onclick="changeQty(${p.id}, 1)">+</button>
+                 </div>`
+            }
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function changeQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    renderProducts();
+    updateCartBar();
+  }
+
+  function getCartTotal() {
+    let total = 0, count = 0;
+    for (const [id, qty] of Object.entries(cart)) {
+      const p = products.find(x => x.id == id);
+      if (p) { total += p.price * qty; count += qty; }
+    }
+    return { total, count };
+  }
+
+  function updateCartBar() {
+    const { total, count } = getCartTotal();
+    const bar = document.getElementById("cartBar");
+    bar.style.display = count > 0 ? "flex" : "none";
+    document.getElementById("cartCount").innerText = `${count} item${count > 1 ? 's' : ''}`;
+    document.getElementById("cartTotal").innerText = `₹${total}`;
+  }
+
+  function openCheckout() {
+    const list = document.getElementById("cartItemsList");
+    let html = "";
+    for (const [id, qty] of Object.entries(cart)) {
+      const p = products.find(x => x.id == id);
+      if (p) {
+        html += `<div class="cart-item"><span>${p.name} (${p.unit}) × ${qty}</span><strong>₹${p.price * qty}</strong></div>`;
+      }
+    }
+    list.innerHTML = html;
+    document.getElementById("modalTotal").innerText = `₹${getCartTotal().total}`;
+    document.getElementById("checkoutModal").style.display = "flex";
+  }
+
+  function closeCheckout() {
+    document.getElementById("checkoutModal").style.display = "none";
+  }
+
+  function selectPayment(mode) {
+    paymentMode = mode;
+    document.getElementById("payCOD").classList.toggle("selected", mode === "COD");
+    document.getElementById("payUPI").classList.toggle("selected", mode === "UPI");
+    document.getElementById("upiNote").style.display = mode === "UPI" ? "block" : "none";
+  }
+
+  function placeOrder() {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const addr = document.getElementById("custAddress").value.trim();
+
+    if (!name || !phone || !addr) {
+      alert("Kripya Naam, Mobile Number aur Pata bhar dein.");
+      return;
+    }
+
+    const { total } = getCartTotal();
+    let msg = `*🛒 Naya Order - DesiMart*%0A%0A`;
+    for (const [id, qty] of Object.entries(cart)) {
+      const p = products.find(x => x.id == id);
+      if (p) {
+        msg += `• ${p.name} (${p.unit}) × ${qty} = ₹${p.price * qty}%0A`;
+      }
+    }
+    msg += `%0A*Total:* ₹${total}%0A`;
+    msg += `*Payment:* ${paymentMode === 'COD' ? 'Cash on Delivery' : 'UPI (' + UPI_ID + ')'}%0A%0A`;
+    msg += `*Customer:* ${name}%0A*Phone:* ${phone}%0A*Address:* ${addr}`;
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+    window.open(url, "_blank");
+  }
+
+  renderCategories();
+  renderProducts();
+</script>
+</body>
+</html>
